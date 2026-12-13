@@ -35,7 +35,7 @@ export async function showStory(token,lang,t){
  const castle=$('#castle'),port=$('#port')
  castle.src=first
  port.src=last
- const length=trail.getTotalLength(),seen='photos1.'+lang
+ const length=trail.getTotalLength(),seen='photos2.'+lang
  const label=$('#captionLabel'),names=$('#names'),words=$('#words')
  let frame
  function end(){
