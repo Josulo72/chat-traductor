@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#180e28"><meta name="referrer" content="no-referrer">
+<title>Köprü · ES ↔ TR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 25%,#512344,transparent 52%),radial-gradient(ellipse at 85% 80%,#292555,transparent 52%),#100d1d;color:#fff6e9;font:16px 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh}
+main{display:flex;flex-direction:column;width:min(100%,850px);height:min(94dvh,960px);border-radius:30px;background:#191526;overflow:hidden;box-shadow:0 28px 90px #08031288;border:1px solid #fff2}
+header{display:flex;align-items:center;padding:16px 24px;gap:9px;background:#20192e}h1{margin:0;font:italic bold 33px Georgia;color:#ffcc9e;letter-spacing:-1.7px}header small{font-size:12px;color:#d6bbdd;display:block}#brand{flex:1}button,summary{cursor:pointer;color:inherit;font:inherit;border:0;background:none}button:disabled{opacity:.45;cursor:default}header button.call-action,footer button{display:grid;place-items:center;border:none;background:#ffffff10;border-radius:50%;width:44px;height:44px;padding:0;flex:none;color:#ffd5b3}button:hover{filter:brightness(1.2);background-color:#ffffff24}svg{display:block}#scene{flex:1;min-height:0;position:relative;isolation:isolate;background:#221831}#art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#scene:has(article) #art{opacity:.26}
+#intro{position:absolute;top:10%;width:100%;text-align:center;padding:0 16px;pointer-events:none}h2{font:normal clamp(32px,6vw,57px) Georgia;margin:12px 0;letter-spacing:-1.5px}#intro p{margin:auto;max-width:330px;color:#ffe5db;font-size:15px}#pair{font-size:11px;letter-spacing:3px;font-weight:650;color:#ffd8a9}#feed{height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:22px;scrollbar-width:thin}
+article{align-self:flex-start;max-width:82%;padding:11px 16px;border-radius:19px 19px 19px 4px;background:#342942;box-shadow:0 3px 8px #10072130;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}article:first-child{margin-top:auto}.mine{align-self:flex-end;border-radius:19px 19px 4px;background:linear-gradient(110deg,#ffba90,#ff948c);color:#341529}time{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:4px}summary{font-size:12px;margin-top:6px;opacity:.8}details{font-size:14px}article img,article video,article audio{max-width:100%;max-height:42vh;border-radius:10px;display:block}
+footer{padding:10px 16px max(15px,env(safe-area-inset-bottom));background:#20192e}form{display:flex;align-items:center;gap:8px}textarea{flex:1;min-width:0;background:#120f20;border:1px solid #ffffff20;border-radius:24px;padding:12px 16px;font:inherit;color:white;resize:none}textarea::placeholder{color:#c3b4ca}#send,#rec.live{background:#ffa88c;color:#32172d}#status{text-align:center;font-size:12px;color:#ffd4b4;margin-bottom:8px}#status:empty{display:none}[hidden]{display:none!important}
+@media(max-width:650px){main{height:100dvh;border:0;border-radius:0}header{padding:12px 14px}footer{padding-inline:8px}form{gap:4px}footer button{width:38px;height:38px}#feed{padding:12px}article{max-width:90%}textarea{padding-inline:11px}h1{font-size:28px}}
+</style>
+<main><header class="chat-head"><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ Türkçe</small></div><span id="close" hidden></span></header>
+<section id="scene"><svg id="art" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#211a42"/><stop offset=".36" stop-color="#93436c"/><stop offset=".6" stop-color="#ff866c"/><stop offset=".74" stop-color="#ffd18b"/><stop offset="1" stop-color="#573059"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bf5868"/><stop offset="1" stop-color="#221833"/></linearGradient>
+<path id="tower" d="M0 0h16l-3-115h4v-6h-5v-28l-4-35-4 35v28h-5v6h4z"/>
+<g id="dome"><use href="#tower"/><use href="#tower" x="142" y="7"/><path d="M0 0v-40h22q2-23 19-27v-10q3-31 36-39l2-18 2 18q32 8 36 39v10q17 4 18 27h18V0Z"/></g></defs>
+<path fill="url(#sky)" d="M0 0H800V640H0z"/><g id="stars" fill="#ffebca"/>
+<circle cx="400" cy="360" r="91" fill="#ffcf93" opacity=".24"/><circle cx="400" cy="360" r="78" fill="#ffe1a0"/>
+<path fill="#a24d66" d="M0 381q100-36 260 11t290-11q120-50 250-9v90H0Z"/>
+<path fill="#663152" d="M0 400l97-23 65 18 60-14 120 36 70 10 170-34 90-13 128 5v87H0Z"/>
+<path fill="url(#sea)" d="M0 441h800v200H0z"/><g id="waves"/>
+<g fill="#311f40"><use href="#dome" transform="translate(459 449) scale(.75)"/><use href="#dome" transform="translate(646 451) scale(1.13)"/>
+<path d="M0 468V345h44v19h28v-40h42v64h40v-24h47v29h28v-18h22v-73h-6v-11h5l23-51 23 51h6v11h-7v113h31v16h42v21zM800 468V394H637v12h-48v15h-41v12h-80v10h-48v9Z"/>
+<path stroke="#ffa677" stroke-width="9" stroke-dasharray="4 5" d="M257 315h34m-34 18h34M21 409h211m268 22h35m76-9h172"/>
+</g><g stroke="#311f40" stroke-linecap="round" fill="none"><path stroke-width="3" d="M328 345q6-2 10 4 3-7 10-8m75-42q7-1 11 5 3-7 9-7m-3 19q4 0 7 4 2-5 6-6"/><path stroke-width="2" d="M332 514h89m-48-8v-22l26 15h-26"/></g><path fill="#271c36" d="M348 505h66l-12 10h-42Z"/></svg>
+<div id="intro"><div id="pair">ES　✦　TR</div><h2>Hola · Merhaba</h2><p id="hint">Conectando… · Bağlanıyor…</p></div><div id="feed" role="log"></div></section>
+<footer hidden><div id="status" role="status"></div><form><input id="file" hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="add" type="button"></button><textarea rows="1" maxlength="5000" id="draft"></textarea><button id="rec" type="button"></button><button id="send"></button></form></footer></main>
+<script type="module" src="./app.js"></script></html>
