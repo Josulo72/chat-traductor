@@ -8,7 +8,8 @@ for(let i=0;i<125;i++){
  $('#waves').insertAdjacentHTML('beforeend','<path stroke="'+(Math.abs(x-380)<70?'#ffcb81':'#ff8794')+'" opacity="'+(.8-(y-445)/310)+'" stroke-width="'+(1+rand()*3)+'" d="M'+x+' '+y+'h'+w+'"/>')
 }
 const api='https://zcxvvjjxfhynduyysqvl.supabase.co',key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjeHZ2amp4Zmh5bmR1eXlzcXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDA4NDUsImV4cCI6MjEwMjAxNjg0NX0.tPTkUF62cd2tZGLcmBNJLv7AhS24G_tsBx2yE5Ic_LQ'
-const token=location.hash.slice(1)
+import {access,showStory,requestLink} from './welcome.js'
+const token=access()
 const hint=$('#hint'),feed=$('#feed'),draft=$('#draft'),send=$('#send'),status=$('#status')
 const headers={apikey:key,Authorization:'Bearer '+key,'x-kopru':token,'Content-Type':'application/json'}
 let lang,db,recording,busy=false,last=0,loading=false
@@ -24,14 +25,15 @@ function icon(el,label,path){
  el.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 }
 async function start(){
- if(!/^[a-f0-9]{64}$/.test(token)){hint.textContent='Abre tu enlace privado · Özel bağlantını aç';return}
+ if(!/^[a-f0-9]{64}$/.test(token)){requestLink();return}
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm')
  db=createClient(api,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{'x-kopru':token}}})
  const {data:id,error}=await db.rpc('kopru_me')
  if(error)throw error
- if(!id){hint.textContent='Enlace no válido · Geçersiz bağlantı';return}
+ if(!id){requestLink(true);return}
  lang=id==='90ef67b8-a76f-4f2a-80ad-3cc8ec7c48dc'?'es':'tr'
  document.documentElement.lang=lang
+ showStory(token,lang,t).catch(console.error)
  $('#sub').textContent=t('Español → Türkçe','Türkçe → Español')
  $('h2').textContent=t('Hola, merhaba','Merhaba, hola')
  hint.textContent=t('Escribe en español. Ella lo leerá en turco.','Türkçe yaz. Mesajın İspanyolcaya çevrilecek.')
@@ -121,4 +123,4 @@ $('#rec').onclick=async()=>{
  r.start()
  }catch{stream?.getTracks().forEach(x=>x.stop());recording=null;lock(false);mic();status.textContent=t('Micrófono no disponible','Mikrofon kullanılamıyor')}
 }
-start().catch(()=>hint.textContent='Error de conexión · Bağlantı hatası')
+start().catch(()=>{hint.textContent='Sin conexión · Bağlantı yok';window.addEventListener('online',()=>location.reload(),{once:true})})

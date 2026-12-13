@@ -2,7 +2,7 @@
 <html lang="es">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#180e28"><meta name="referrer" content="no-referrer">
-<title>Köprü · ES ↔ TR</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Köprü"><link rel="stylesheet" href="./story.css"><title>Köprü · ES ↔ TR</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 25%,#512344,transparent 52%),radial-gradient(ellipse at 85% 80%,#292555,transparent 52%),#100d1d;color:#fff6e9;font:16px 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh}
 main{display:flex;flex-direction:column;width:min(100%,850px);height:min(94dvh,960px);border-radius:30px;background:#191526;overflow:hidden;box-shadow:0 28px 90px #08031288;border:1px solid #fff2}
@@ -12,7 +12,7 @@ article{align-self:flex-start;max-width:82%;padding:11px 16px;border-radius:19px
 footer{padding:10px 16px max(15px,env(safe-area-inset-bottom));background:#20192e}form{display:flex;align-items:center;gap:8px}textarea{flex:1;min-width:0;background:#120f20;border:1px solid #ffffff20;border-radius:24px;padding:12px 16px;font:inherit;color:white;resize:none}textarea::placeholder{color:#c3b4ca}#send,#rec.live{background:#ffa88c;color:#32172d}#status{text-align:center;font-size:12px;color:#ffd4b4;margin-bottom:8px}#status:empty{display:none}[hidden]{display:none!important}
 @media(max-width:650px){main{height:100dvh;border:0;border-radius:0}header{padding:12px 14px}footer{padding-inline:8px}form{gap:4px}footer button{width:38px;height:38px}#feed{padding:12px}article{max-width:90%}textarea{padding-inline:11px}h1{font-size:28px}}
 </style>
-<main><header class="chat-head"><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ Türkçe</small></div><span id="close" hidden></span></header>
+<main><header class="chat-head"><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ Türkçe</small></div><button id="options" hidden aria-label="Köprü">•••</button><span id="close" hidden></span></header>
 <section id="scene"><svg id="art" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#211a42"/><stop offset=".36" stop-color="#93436c"/><stop offset=".6" stop-color="#ff866c"/><stop offset=".74" stop-color="#ffd18b"/><stop offset="1" stop-color="#573059"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bf5868"/><stop offset="1" stop-color="#221833"/></linearGradient>
 <path id="tower" d="M0 0h16l-3-115h4v-6h-5v-28l-4-35-4 35v28h-5v6h4z"/>
@@ -28,4 +28,12 @@ footer{padding:10px 16px max(15px,env(safe-area-inset-bottom));background:#20192
 </g><g stroke="#311f40" stroke-linecap="round" fill="none"><path stroke-width="3" d="M328 345q6-2 10 4 3-7 10-8m75-42q7-1 11 5 3-7 9-7m-3 19q4 0 7 4 2-5 6-6"/><path stroke-width="2" d="M332 514h89m-48-8v-22l26 15h-26"/></g><path fill="#271c36" d="M348 505h66l-12 10h-42Z"/></svg>
 <div id="intro"><div id="pair">ES　✦　TR</div><h2>Hola · Merhaba</h2><p id="hint">Conectando… · Bağlanıyor…</p></div><div id="feed" role="log"></div></section>
 <footer hidden><div id="status" role="status"></div><form><input id="file" hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="add" type="button"></button><textarea rows="1" maxlength="5000" id="draft"></textarea><button id="rec" type="button"></button><button id="send"></button></form></footer></main>
+<dialog id="story">
+<div id="land"><img id="castle" referrerpolicy="no-referrer" alt=""><img id="port" referrerpolicy="no-referrer" alt=""><svg viewBox="0 0 2400 800" preserveAspectRatio="none"><path id="trail" pathLength="1" d="M-5 542C740 317 1640 760 2405 428" fill="none" stroke="#ffdf96" stroke-width="2"/><circle r="5" fill="#fff9bf" id="spark"/></svg></div>
+<div class="top"><i>Köprü</i><button id="skip"></button></div>
+<div class="caption"><div id="captionLabel"></div><div id="names"></div><p id="words"></p></div>
+<div class="bottom"><button id="enter"></button><button class="install"></button></div>
+</dialog>
+<dialog id="settings"><button class="dismiss" aria-label="×">×</button><h3>Köprü</h3><button id="again"></button><button class="install"></button><p id="how"></p><button id="forget"></button></dialog>
+<dialog id="unlock"><h3>Köprü</h3><p id="ask"></p><input type="password" autocomplete="off" aria-label="Enlace · Bağlantı"><button id="openLink"></button></dialog>
 <script type="module" src="./app.js"></script></html>
