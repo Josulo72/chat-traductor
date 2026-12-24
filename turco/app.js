@@ -17,6 +17,114 @@ function icon(el,label,path){
  el.title=label;el.setAttribute('aria-label',label)
  el.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 }
+let sound,clip,initialSync=true
+function enableSound(){
+ if(sound?.state==='running'&&clip)return
+ try{
+  sound??=new AudioContext()
+  sound.resume().catch(()=>{})
+  clip??=fetch('./message.wav').then(r=>r.arrayBuffer()).then(b=>sound.decodeAudioData(b)).catch(()=>{clip=null})
+ }catch{}
+}
+async function playAlert(){
+ if(document.hidden||sound?.state!=='running')return
+ const buffer=await clip
+ if(!buffer)return
+ const source=sound.createBufferSource()
+ source.buffer=buffer
+ source.connect(sound.destination)
+ source.start()
+}
+function setupAlerts(){
+ for(const event of ['pointerup','keydown','click'])document.addEventListener(event,enableSound)
+ const button=$('#alerts'),note=$('#alertNote')
+ const supported='Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator
+ let registration,subscription,publicKey
+ function label(){
+  button.textContent=subscription?t('Desactivar notificaciones','إيقاف الإشعارات'):t('Activar notificaciones','تفعيل الإشعارات')
+ }
+ label()
+ const unavailable=t('Avisos no disponibles. En iPhone, añade el chat a la pantalla de inicio y ábrelo desde allí.','الإشعارات غير متاحة. على آيفون، أضيفي المحادثة إلى الشاشة الرئيسية وافتحيها من هناك.')
+ const failed=t('No se pudo configurar el aviso. Inténtalo de nuevo.','تعذر إعداد الإشعارات. حاولي مجدداً.')
+ async function prepare(){
+  registration=await navigator.serviceWorker.ready
+  subscription=await registration.pushManager.getSubscription()
+  label()
+  if(!subscription){
+   const key=(await edge({action:'push-key'})).publicKey
+   publicKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+  }
+ }
+ if(supported)prepare().catch(()=>{note.textContent=failed})
+ async function disable(){
+  if(!subscription)return
+  await edge({action:'unsubscribe',subscription})
+  await subscription.unsubscribe()
+  subscription=null
+  label()
+ }
+ button.onclick=async()=>{
+  if(!supported){note.textContent=unavailable;return}
+  button.disabled=true
+  try{
+   if(subscription){
+    await disable()
+    note.textContent=t('Notificaciones desactivadas.','تم إيقاف الإشعارات.')
+    await prepare()
+    return
+   }
+   if(await Notification.requestPermission()!=='granted'){
+    note.textContent=t('Permite los avisos en los ajustes del navegador.','اسمحي بالإشعارات في إعدادات المتصفح.')
+    return
+   }
+   if(!publicKey)await prepare()
+   const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey})
+   try{await edge({action:'subscribe',subscription:sub})}catch(e){await sub.unsubscribe();throw e}
+   subscription=sub
+   label()
+   note.textContent=t('Avisos activados en este dispositivo.','تم تفعيل الإشعارات على هذا الجهاز.')
+  }catch{note.textContent=failed}finally{button.disabled=false}
+ }
+ $('#forget').addEventListener('click',async e=>{
+  if(!supported)return
+  e.stopImmediatePropagation()
+  try{
+   subscription=await (await navigator.serviceWorker.ready).pushManager.getSubscription()
+   await disable()
+  }catch{await subscription?.unsubscribe().catch(()=>{})}
+  $('#forget').onclick()
+ },true)
+}
+function startPresence(){
+ const label=$('#presence')
+ const format=new Intl.DateTimeFormat(lang,{dateStyle:'short',timeStyle:'short'})
+ let seq=0
+ function show(state,text){
+  if(label.textContent!==text)label.textContent=text
+  label.dataset.state=state
+ }
+ async function refresh(){
+  const current=++seq
+  if(document.hidden)return
+  try{
+   if(!navigator.onLine)throw Error()
+   const {data,error}=await db.rpc('kopru_heartbeat').abortSignal(AbortSignal.timeout(5000))
+   if(current!==seq)return
+   if(error||!data)throw Error()
+   if(data.online)return show('online',t('En línea','متصل الآن'))
+   const offline=t('Desconectada','غير متصل')
+   show('offline',data.last_seen?offline+t(' · Últ. vez ',' · آخر ظهور ')+format.format(new Date(data.last_seen)):offline)
+  }catch{
+   if(current===seq)show('unknown',t('Estado no disponible','الحالة غير متاحة'))
+  }
+ }
+ document.addEventListener('visibilitychange',refresh)
+ window.addEventListener('online',refresh)
+ window.addEventListener('offline',refresh)
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ refresh()
+ setInterval(refresh,6000)
+}
 async function start(){
  if(!/^[a-f0-9]{64}$/.test(token)){requestLink();return}
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm')
@@ -28,6 +136,8 @@ async function start(){
  document.documentElement.lang=lang
  document.documentElement.dir=lang==='ar'?'rtl':'ltr'
  $('#brand h1').textContent=t('Yasmine','Köprü')
+ startPresence()
+ setupAlerts()
  showStory(token,lang,t).catch(console.error)
  $('#sub').textContent=t('Español → العربية','العربية ← الإسبانية')
  $('h2').textContent=t('Hola, Yasmine','مرحباً ياسمين')
@@ -63,7 +173,9 @@ async function sync(){
  const {data,error}=await q
  if(error)throw error
  if(status.dataset.off){status.textContent='';delete status.dataset.off}
+ const firstSync=initialSync;initialSync=false
  if(!data.length)return
+ if(!firstSync&&data.some(m=>(m.sender==="es"?"es":"ar")!==lang))playAlert()
  if(!last)data.reverse()
  const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<90
  $('#intro').hidden=true

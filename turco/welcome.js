@@ -93,7 +93,7 @@ export async function showStory(token,lang,t){
  if(storage.get('access')===token)return true
  if(!confirm(t('¿Guardar el acceso en este dispositivo? Quien lo use podrá abrir el chat.','هل تريدين حفظ الدخول على هذا الجهاز؟ سيتمكن أي شخص يستخدمه من فتح المحادثة.')))return false
  const saved=storage.set('access',token)
- if(!saved)alert(t('No se pudo guardar el acceso. Conserva tu enlace.','Erişim kaydedilemedi. الرابطnı sakla.'))
+ if(!saved)alert(t('No se pudo guardar el acceso. Conserva tu enlace.','تعذر حفظ الدخول. احتفظي بالرابط.'))
  return saved
  }
  document.querySelectorAll('.install').forEach(btn=>{
