@@ -35,7 +35,7 @@ Deno.serve(async req=>{
  const key=Deno.env.get('DEEPL_API_KEY')
  if(!key)return reply({error:'key'},503)
  const base=Deno.env.get('DEEPL_API_URL')||(key.endsWith(':fx')?'https://api-free.deepl.com':'https://api.deepl.com')
- const result=await fetch(base+'/v2/translate',{method:'POST',headers:{Authorization:'DeepL-Auth-Key '+key,'Content-Type':'application/json'},body:JSON.stringify({text:[text],source_lang:sender.toUpperCase(),target_lang:sender==='es'?'TR':'ES'})})
+ const result=await fetch(base+'/v2/translate',{method:'POST',headers:{Authorization:'DeepL-Auth-Key '+key,'Content-Type':'application/json'},body:JSON.stringify({text:[text],source_lang:sender==='es'?'ES':'AR',target_lang:sender==='es'?'AR':'ES'})})
  if(!result.ok)return reply({error:'deepl',status:result.status},502)
  const translation=(await result.json()).translations?.[0]?.text
  if(!translation)return reply({},502)

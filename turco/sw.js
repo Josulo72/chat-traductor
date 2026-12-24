@@ -1,4 +1,4 @@
-const cacheName='kopru-shell-2'
+const cacheName='kopru-shell-4'
 const shell=['./','./index.html','./app.js','./calls.js','./welcome.js','./story-data.js','./story.css','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png']
 const urls=new Set(shell.map(p=>new URL(p,self.registration.scope).href))
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(shell)).then(()=>self.skipWaiting())))

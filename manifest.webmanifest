@@ -1,7 +1,7 @@
 {
-  "name": "Chat ES ↔ PT-BR",
+  "name": "Chat ES ↔ AR",
   "short_name": "Chat",
-  "description": "Chat privado con traducción automática entre español y portugués brasileño.",
+  "description": "Chat privado con traducción automática entre español y árabe.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

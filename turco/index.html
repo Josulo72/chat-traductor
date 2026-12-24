@@ -1,32 +1,61 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#180e28"><meta name="referrer" content="no-referrer">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Köprü"><link rel="stylesheet" href="./story.css"><title>Köprü · ES ↔ TR</title>
+<meta name="theme-color" content="#0b1722"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Köprü"><link rel="stylesheet" href="./story.css"><title>Köprü · ES ↔ AR</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 25%,#512344,transparent 52%),radial-gradient(ellipse at 85% 80%,#292555,transparent 52%),#100d1d;color:#fff6e9;font:16px 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh}
-main{display:flex;flex-direction:column;width:min(100%,850px);height:min(94dvh,960px);border-radius:30px;background:#191526;overflow:hidden;box-shadow:0 28px 90px #08031288;border:1px solid #fff2}
-header{display:flex;align-items:center;padding:16px 24px;gap:9px;background:#20192e}h1{margin:0;font:italic bold 33px Georgia;color:#ffcc9e;letter-spacing:-1.7px}header small{font-size:12px;color:#d6bbdd;display:block}#brand{flex:1}button,summary{cursor:pointer;color:inherit;font:inherit;border:0;background:none}button:disabled{opacity:.45;cursor:default}header button.call-action,footer button{display:grid;place-items:center;border:none;background:#ffffff10;border-radius:50%;width:44px;height:44px;padding:0;flex:none;color:#ffd5b3}button:hover{filter:brightness(1.2);background-color:#ffffff24}svg{display:block}#scene{flex:1;min-height:0;position:relative;isolation:isolate;background:#221831}#art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#scene:has(article) #art{opacity:.26}
-#intro{position:absolute;top:10%;width:100%;text-align:center;padding:0 16px;pointer-events:none}h2{font:normal clamp(32px,6vw,57px) Georgia;margin:12px 0;letter-spacing:-1.5px}#intro p{margin:auto;max-width:330px;color:#ffe5db;font-size:15px}#pair{font-size:11px;letter-spacing:3px;font-weight:650;color:#ffd8a9}#feed{height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:22px;scrollbar-width:thin}
-article{align-self:flex-start;max-width:82%;padding:11px 16px;border-radius:19px 19px 19px 4px;background:#342942;box-shadow:0 3px 8px #10072130;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}article:first-child{margin-top:auto}.mine{align-self:flex-end;border-radius:19px 19px 4px;background:linear-gradient(110deg,#ffba90,#ff948c);color:#341529}time{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:4px}summary{font-size:12px;margin-top:6px;opacity:.8}details{font-size:14px}article img,article video,article audio{max-width:100%;max-height:42vh;border-radius:10px;display:block}
-footer{padding:10px 16px max(15px,env(safe-area-inset-bottom));background:#20192e}form{display:flex;align-items:center;gap:8px}textarea{flex:1;min-width:0;background:#120f20;border:1px solid #ffffff20;border-radius:24px;padding:12px 16px;font:inherit;color:white;resize:none}textarea::placeholder{color:#c3b4ca}#send,#rec.live{background:#ffa88c;color:#32172d}#status{text-align:center;font-size:12px;color:#ffd4b4;margin-bottom:8px}#status:empty{display:none}[hidden]{display:none!important}
-@media(max-width:650px){main{height:100dvh;border:0;border-radius:0}header{padding:12px 14px}footer{padding-inline:8px}form{gap:4px}footer button{width:38px;height:38px}#feed{padding:12px}article{max-width:90%}textarea{padding-inline:11px}h1{font-size:28px}}
-</style>
-<main><header class="chat-head"><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ Türkçe</small></div><button id="options" hidden aria-label="Köprü">•••</button><span id="close" hidden></span></header>
-<section id="scene"><svg id="art" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#211a42"/><stop offset=".36" stop-color="#93436c"/><stop offset=".6" stop-color="#ff866c"/><stop offset=".74" stop-color="#ffd18b"/><stop offset="1" stop-color="#573059"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bf5868"/><stop offset="1" stop-color="#221833"/></linearGradient>
-<path id="tower" d="M0 0h16l-3-115h4v-6h-5v-28l-4-35-4 35v28h-5v6h4z"/>
-<g id="dome"><use href="#tower"/><use href="#tower" x="142" y="7"/><path d="M0 0v-40h22q2-23 19-27v-10q3-31 36-39l2-18 2 18q32 8 36 39v10q17 4 18 27h18V0Z"/></g></defs>
-<path fill="url(#sky)" d="M0 0H800V640H0z"/><g id="stars" fill="#ffebca"/>
-<circle cx="400" cy="360" r="91" fill="#ffcf93" opacity=".24"/><circle cx="400" cy="360" r="78" fill="#ffe1a0"/>
-<path fill="#a24d66" d="M0 381q100-36 260 11t290-11q120-50 250-9v90H0Z"/>
-<path fill="#663152" d="M0 400l97-23 65 18 60-14 120 36 70 10 170-34 90-13 128 5v87H0Z"/>
-<path fill="url(#sea)" d="M0 441h800v200H0z"/><g id="waves"/>
-<g fill="#311f40"><use href="#dome" transform="translate(459 449) scale(.75)"/><use href="#dome" transform="translate(646 451) scale(1.13)"/>
-<path d="M0 468V345h44v19h28v-40h42v64h40v-24h47v29h28v-18h22v-73h-6v-11h5l23-51 23 51h6v11h-7v113h31v16h42v21zM800 468V394H637v12h-48v15h-41v12h-80v10h-48v9Z"/>
-<path stroke="#ffa677" stroke-width="9" stroke-dasharray="4 5" d="M257 315h34m-34 18h34M21 409h211m268 22h35m76-9h172"/>
-</g><g stroke="#311f40" stroke-linecap="round" fill="none"><path stroke-width="3" d="M328 345q6-2 10 4 3-7 10-8m75-42q7-1 11 5 3-7 9-7m-3 19q4 0 7 4 2-5 6-6"/><path stroke-width="2" d="M332 514h89m-48-8v-22l26 15h-26"/></g><path fill="#271c36" d="M348 505h66l-12 10h-42Z"/></svg>
-<div id="intro"><div id="pair">ES　✦　TR</div><h2>Hola · Merhaba</h2><p id="hint">Conectando… · Bağlanıyor…</p></div><div id="feed" role="log"></div></section>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#26323a,#080e14 85%);color:#fff9ed;font:16px/1.45 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh}
+button,summary{cursor:pointer;color:inherit;font:inherit;border:0;background:none}
+button:disabled{opacity:.45;cursor:default}
+button:hover{background:#ffffff17}
+svg{display:block}
+[hidden]{display:none!important}
+main{width:min(100%,920px);height:min(94dvh,1024px);border-radius:26px;overflow:hidden;position:relative;isolation:isolate;display:flex;flex-direction:column;background:#182735;box-shadow:0 24px 80px #020508a6;border:1px solid #ffffff24}
+#view,main::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:69% 50%}
+:lang(ar) #view{object-position:29% 50%}
+#view:not([src]){display:none}
+main::before{content:'';z-index:-1;background:linear-gradient(180deg,#06111cee,#0c19245e 14%,#07111d0a 28%,#08162455 51%,#07121bd9 90%,#07121b 100%)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:20px 30px;background:linear-gradient(#0b15204d,transparent);color:#fff}
+#seal{display:grid;place-items:center;width:47px;height:47px;border:1px solid #e8c897b0;border-radius:50%;background:#10212c88;color:#ffe1b3;font:italic 28px Georgia,serif;box-shadow:inset 0 0 0 3px #0f1d29a6,inset 0 0 0 4px #f4d29647}
+#brand{flex:1;min-width:0;text-shadow:0 1px 5px #0007}
+h1{font:normal 30px/1.1 Georgia,serif;margin:0 0 4px;letter-spacing:-.7px}
+#sub{display:block;font:500 12px/1.3 'Segoe UI',sans-serif;letter-spacing:.25px;color:#ffe8ca}
+header button.call-action,header #options,footer button{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;background:none;border-radius:50%;color:#fff7e6}
+header #options{order:5;font-size:12px;letter-spacing:1px;width:34px}
+header button.call-action:hover,header #options:hover,footer button:hover{background:#ffffff21}
+#scene{flex:1;min-height:0;position:relative}
+#intro{position:absolute;bottom:5%;left:0;right:0;text-align:center;padding:32px 16px;text-shadow:0 2px 9px #000}
+h2{font:normal clamp(35px,6vw,57px) Georgia;letter-spacing:-1.5px;margin:12px 0}
+#intro p{margin:auto;max-width:330px;color:#fff4e1}
+#pair{font-size:11px;letter-spacing:3px;color:#ffdfa9}
+#feed{height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:22px 32px 14px;scrollbar-width:thin;scrollbar-color:#fff4 transparent}
+article{position:relative;flex:none;align-self:flex-start;max-width:min(79%,500px);padding:11px 15px 10px;border-radius:19px 19px 19px 5px;background:#102230de;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff2;box-shadow:0 5px 16px #030b1326;color:#f8f6f1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+article:first-child{margin-top:auto}
+.mine{align-self:flex-end;background:#fff0d9eb;color:#172430;border-radius:19px 19px 5px 19px;border-color:#fff6}
+time{font-size:11px;opacity:.73;font-variant-numeric:tabular-nums;display:block;text-align:right;margin-top:5px}
+details{font-size:14px}
+summary{display:flex;align-items:center;gap:6px;list-style:none;font-size:12px;color:#f2d4a9;margin-top:7px;min-height:20px;padding-right:48px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'';width:5px;height:5px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 3px 3px 1px}
+.mine summary{color:#655138}
+details[open] summary:before{transform:rotate(225deg);margin-top:5px}
+details>div{border-top:1px solid #ad94784d;margin:7px 0 2px;padding-top:8px;opacity:.94}
+article:has(details:not([open])) time{position:absolute;right:15px;bottom:12px}
+article img,article video,article audio{max-width:100%;max-height:42vh;border-radius:10px;display:block}
+footer{padding:10px 26px max(21px,env(safe-area-inset-bottom))}
+form{display:flex;align-items:center;gap:4px;padding:5px 6px 5px 7px;border-radius:30px;background:#182b3acc;backdrop-filter:blur(20px);border:1px solid #ffffff38}
+textarea{flex:1;min-width:0;background:transparent;border:none;padding:9px 4px;font:inherit;color:white;resize:none;outline-offset:1px;border-radius:10px}
+textarea::placeholder{color:#c4cbd0}
+#send,#rec.live{background:#f5d6aa;color:#122230}
+#send svg{transform:rotate(-30deg)}
+#status{text-align:center;font-size:13px;color:#ffe0b6;margin-bottom:8px}
+#status:empty{display:none}
+@media(max-width:700px){main{height:100dvh;border:0;border-radius:0}header.chat-head{padding:max(15px,env(safe-area-inset-top)) 12px 14px 18px;gap:5px}#seal{width:43px;height:43px;margin-right:6px}h1{font-size:26px}#feed{padding:16px 15px 9px;gap:12px}article{max-width:85%;font-size:15.5px}footer{padding:10px 12px max(14px,env(safe-area-inset-bottom))}footer button{width:39px;height:39px}#sub{font-size:11px}}
+@media(max-width:360px){#seal{display:none}header button.call-action,footer button{width:36px}header #options{width:26px}form{gap:0}#feed{padding-inline:10px}article{max-width:91%}}
+[dir=rtl] #brand,[dir=rtl] textarea{text-align:right}article div{unicode-bidi:plaintext}html[dir=rtl] *{letter-spacing:normal}</style>
+<main><img id="view" alt="" referrerpolicy="no-referrer"><header class="chat-head"><span id="seal" aria-hidden="true">K</span><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ العربية</small></div><button id="options" hidden aria-label="Köprü">•••</button><span id="close" hidden></span></header>
+<section id="scene"><div id="intro"><div id="pair">KÖPRÜ  ·  ES ↔ AR</div><h2>Hola · مرحباً</h2><p id="hint">Conectando… · جارٍ الاتصال…</p></div><div id="feed" role="log"></div></section>
 <footer hidden><div id="status" role="status"></div><form><input id="file" hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="add" type="button"></button><textarea rows="1" maxlength="5000" id="draft"></textarea><button id="rec" type="button"></button><button id="send"></button></form></footer></main>
 <dialog id="story">
 <div id="land"><img id="castle" referrerpolicy="no-referrer" alt=""><img id="port" referrerpolicy="no-referrer" alt=""><svg viewBox="0 0 2400 800" preserveAspectRatio="none"><path id="trail" pathLength="1" d="M-5 542C740 317 1640 760 2405 428" fill="none" stroke="#ffdf96" stroke-width="2"/><circle r="5" fill="#fff9bf" id="spark"/></svg></div>
@@ -35,5 +64,5 @@ footer{padding:10px 16px max(15px,env(safe-area-inset-bottom));background:#20192
 <div class="bottom"><button id="enter"></button><button class="install"></button></div>
 </dialog>
 <dialog id="settings"><button class="dismiss" aria-label="×">×</button><h3>Köprü</h3><button id="again"></button><button class="install"></button><p id="how"></p><button id="forget"></button></dialog>
-<dialog id="unlock"><h3>Köprü</h3><p id="ask"></p><input type="password" autocomplete="off" aria-label="Enlace · Bağlantı"><button id="openLink"></button></dialog>
+<dialog id="unlock"><h3>Köprü</h3><p id="ask"></p><input type="password" autocomplete="off" aria-label="Enlace · الرابط"><button id="openLink"></button></dialog>
 <script type="module" src="./app.js"></script></html>
