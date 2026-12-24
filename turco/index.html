@@ -2,7 +2,7 @@
 <html lang="es">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1722"><meta name="referrer" content="no-referrer">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Köprü"><link rel="stylesheet" href="./story.css"><title>Köprü · ES ↔ AR</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Köprü"><link rel="stylesheet" href="./story.css"><title>Chat</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 0%,#26323a,#080e14 85%);color:#fff9ed;font:16px/1.45 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh}
@@ -28,7 +28,7 @@ header button.call-action:hover,header #options:hover,footer button:hover{backgr
 #intro{position:absolute;bottom:5%;left:0;right:0;text-align:center;padding:32px 16px;text-shadow:0 2px 9px #000}
 h2{font:normal clamp(35px,6vw,57px) Georgia;letter-spacing:-1.5px;margin:12px 0}
 #intro p{margin:auto;max-width:330px;color:#fff4e1}
-#pair{font-size:11px;letter-spacing:3px;color:#ffdfa9}
+
 #feed{height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:22px 32px 14px;scrollbar-width:thin;scrollbar-color:#fff4 transparent}
 article{position:relative;flex:none;align-self:flex-start;max-width:min(79%,500px);padding:11px 15px 10px;border-radius:19px 19px 19px 5px;background:#102230de;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff2;box-shadow:0 5px 16px #030b1326;color:#f8f6f1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
 article:first-child{margin-top:auto}
@@ -55,7 +55,7 @@ textarea::placeholder{color:#c4cbd0}
 @media(max-width:360px){#seal{display:none}header button.call-action,footer button{width:36px}header #options{width:26px}form{gap:0}#feed{padding-inline:10px}article{max-width:91%}}
 [dir=rtl] #brand,[dir=rtl] textarea{text-align:right}article div{unicode-bidi:plaintext}html[dir=rtl] *{letter-spacing:normal}</style>
 <main><img id="view" alt="" referrerpolicy="no-referrer"><header class="chat-head"><span id="seal" aria-hidden="true">K</span><div id="brand"><h1>Köprü</h1><small id="sub">Español ↔ العربية</small></div><button id="options" hidden aria-label="Köprü">•••</button><span id="close" hidden></span></header>
-<section id="scene"><div id="intro"><div id="pair">KÖPRÜ  ·  ES ↔ AR</div><h2>Hola · مرحباً</h2><p id="hint">Conectando… · جارٍ الاتصال…</p></div><div id="feed" role="log"></div></section>
+<section id="scene"><div id="intro"><h2>Hola · مرحباً</h2><p id="hint">Conectando… · جارٍ الاتصال…</p></div><div id="feed" role="log"></div></section>
 <footer hidden><div id="status" role="status"></div><form><input id="file" hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="add" type="button"></button><textarea rows="1" maxlength="5000" id="draft"></textarea><button id="rec" type="button"></button><button id="send"></button></form></footer></main>
 <dialog id="story">
 <div id="land"><img id="castle" referrerpolicy="no-referrer" alt=""><img id="port" referrerpolicy="no-referrer" alt=""><svg viewBox="0 0 2400 800" preserveAspectRatio="none"><path id="trail" pathLength="1" d="M-5 542C740 317 1640 760 2405 428" fill="none" stroke="#ffdf96" stroke-width="2"/><circle r="5" fill="#fff9bf" id="spark"/></svg></div>
