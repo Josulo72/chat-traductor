@@ -2,7 +2,7 @@
    No toca nada que no sea del propio origen — las llamadas a Supabase
    (REST, Realtime, Auth, Functions) pasan de largo siempre. */
 
-const CACHE = 'chat-shell-v10'
+const CACHE = 'chat-shell-v11'
 
 // La app puede estar servida en la raíz o en un subdirectorio. La base se
 // deduce de dónde vive este propio fichero, así vale para las dos.
@@ -23,7 +23,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => /^chat-shell-v\d+$/.test(k) && k !== CACHE).map((k) => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   )
@@ -83,10 +83,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
+  if (!url.pathname.startsWith(BASE) || url.pathname.startsWith(BASE + 'turco/')) return
+  if (['calls.js','extra.js','languages.js','room-editor.js'].some(file => url.pathname === BASE + file)) {
+    event.respondWith(fetch(request, {cache:'no-cache'}))
+    return
+  }
+
   // Navegación: red primero, caché como red de seguridad.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, {cache:'no-cache'})
         .then((response) => {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(`${BASE}index.html`, copy))
@@ -112,7 +118,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then(
         (cached) =>
           cached ||
-          fetch(request).then((response) => {
+          fetch(request, {cache:'no-cache'}).then((response) => {
             if (response.ok) {
               const copy = response.clone()
               caches.open(CACHE).then((cache) => cache.put(request, copy))

@@ -169,10 +169,13 @@ async function ui(){
  await p.fill('#adminSecret',loginKey.slice(0,-1)+'d');await p.click('#adminLogin button')
  await p.waitForFunction(()=>document.querySelector('#error')?.textContent.length>0)
  assert.equal(await p.locator('#rooms').count(),0)
- await p.fill('#adminSecret',loginKey);await p.click('#adminLogin button');await p.waitForSelector('#addChat')
- await p.reload();await p.waitForSelector('#addChat')
- assert.equal(await p.locator('.room-item.selected').count(),0)
- assert.equal(await p.locator('#messages .bubble').count(),0)
+ await p.fill('#adminSecret',loginKey);await p.click('#adminLogin button');await p.waitForSelector('#draft')
+ await p.goto(base);await p.waitForSelector('#draft');await p.reload();await p.waitForSelector('#draft')
+ assert.equal(await p.locator('.room-item.selected').count(),1)
+ const selected=await p.innerText('#headTitle')
+ const expected=await as(owner,'select count(*)::int as total from chat_v2_messages where room_id=(select id from chat_v2_rooms where active and guest_id is not null order by created_at desc limit 1)')
+ assert.equal(await p.locator('#messages .bubble').count(),expected[0].total)
+ assert(selected.length>0)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  return p
  }
@@ -184,7 +187,7 @@ async function ui(){
  await denied.fill('#adminSecret',loginKey);await denied.click('#adminLogin button')
  await denied.waitForFunction(()=>document.querySelector('#error')?.textContent.length>0)
  assert.equal(await denied.locator('#rooms').count(),0)
- console.log('PASS auth mock + SQL: desktop/mobile login and refresh, bad key, wrong identity, neutral landing, existing guest')
+ console.log('PASS auth mock + SQL: desktop/mobile login and refresh, bad key, wrong identity, recognized owner at root, existing guest')
  async function create(n){
   await a.click('#addChat');await a.fill('#roomLabel',n);await a.click('#saveSettings')
   await a.waitForFunction(n=>document.querySelector('#headTitle')?.textContent.includes(n),n)
@@ -200,7 +203,7 @@ async function ui(){
  }
  const l1=await create('Brasil A'), l2=await create('Brasil B')
  assert(l1!==l2)
- await mobileOwner.reload();await mobileOwner.waitForSelector('.room-item');assert.equal(await mobileOwner.locator('.room-item').filter({hasText:/Brasil [AB]/}).count(),2);assert.equal(await mobileOwner.locator('.room-item.selected').count(),0);await a.setViewportSize({width:390,height:844})
+ await mobileOwner.reload();await mobileOwner.waitForSelector('#draft');await mobileOwner.click('#back');await mobileOwner.waitForSelector('.room-item');assert.equal(await mobileOwner.locator('.room-item').filter({hasText:/Brasil [AB]/}).count(),2);assert.equal(await mobileOwner.locator('.room-item.selected').count(),1);await a.setViewportSize({width:390,height:844})
  assert(await a.locator('#copyInvite').isVisible())
  assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  console.log('PASS UI: 2 rooms, copy clipboard adapter, mobile layout')
