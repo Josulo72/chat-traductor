@@ -2,18 +2,19 @@
    No toca nada que no sea del propio origen — las llamadas a Supabase
    (REST, Realtime, Auth, Functions) pasan de largo siempre. */
 
-const CACHE = 'chat-shell-v11'
+const CACHE = 'chat-shell-v12'
 
 // La app puede estar servida en la raíz o en un subdirectorio. La base se
 // deduce de dónde vive este propio fichero, así vale para las dos.
 const BASE = new URL('./', self.location).pathname
-const SHELL = [BASE, `${BASE}index.html`, `${BASE}manifest.webmanifest`]
+const MODULES = ['calls.js', 'extra.js', 'languages.js', 'room-editor.js'].map(file => BASE + file)
+const SHELL = [BASE, `${BASE}index.html`, `${BASE}manifest.webmanifest`, ...MODULES]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) => cache.addAll(SHELL.map(path => new Request(path, {cache:'reload'}))))
       .then(() => self.skipWaiting()),
   )
 })
@@ -76,6 +77,25 @@ self.addEventListener('notificationclick', (event) => {
 
 // --- Red -------------------------------------------------------------------
 
+async function networkFirst(request, key) {
+  let response
+  try {
+    response = await fetch(request, {cache:'no-cache'})
+  } catch {
+    // Solo se permite recuperar la interfaz pública de esta versión.
+  }
+  if (response?.ok && !response.redirected) {
+    try {
+      const cache = await caches.open(CACHE)
+      await cache.put(key, response.clone())
+    } catch {
+      // Una cuota agotada no debe bloquear la respuesta de red.
+    }
+    return response
+  }
+  return (await caches.match(key, {cacheName:CACHE})) || response || Response.error()
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
@@ -84,26 +104,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
 
   if (!url.pathname.startsWith(BASE) || url.pathname.startsWith(BASE + 'turco/')) return
-  if (['calls.js','extra.js','languages.js','room-editor.js'].some(file => url.pathname === BASE + file)) {
-    event.respondWith(fetch(request, {cache:'no-cache'}))
+  if (MODULES.includes(url.pathname) && !url.search) {
+    event.respondWith(networkFirst(request, url.pathname))
     return
   }
 
   // Navegación: red primero, caché como red de seguridad.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request, {cache:'no-cache'})
-        .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put(`${BASE}index.html`, copy))
-          return response
-        })
-        .catch(() =>
-          caches
-            .match(`${BASE}index.html`)
-            .then((cached) => cached || Response.error()),
-        ),
-    )
+  if (request.mode === 'navigate' && [BASE, BASE + 'index.html'].includes(url.pathname)) {
+    event.respondWith(networkFirst(request, BASE + 'index.html'))
     return
   }
 

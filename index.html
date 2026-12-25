@@ -94,7 +94,7 @@
 </head>
 <body><div id="app"><div class="welcome" role="status"><div class="logo">✦</div><h1>Chat</h1><p>Conversación privada</p><span class="busy">Conectando…</span></div></div>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
+
 import {roomEditor,languageNames,providerNames} from './room-editor.js';
 import {tr} from './languages.js';
 import { setupCalls } from './calls.js';
@@ -104,7 +104,7 @@ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
 const inviteEntry=location.hash.startsWith('#invite=');
 let inviteToken=inviteEntry?location.hash.slice(8):'';
 if(inviteEntry)history.replaceState(null,'',location.pathname);
-let db=createClient(API,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+let db,createClient;
 const $=(s,root=document)=>root.querySelector(s);
 const app=$('#app');
 let user,admin=false,room=null,rooms=[],messages=[],channel=null,watchId=null,openedMobile=false,busy=false,ownerName='Chat',calls=null,extra=null;const mediaCache=new Map(),mediaLoading=new Map();
@@ -282,6 +282,8 @@ async function toggleActive(){
 }
 async function init(){
  try{
+  ({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm'));
+  db=createClient(API,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   // Existing sessions keep their default Supabase storage, including historical owners.
   const {data:{session:previous},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
