@@ -23,8 +23,9 @@ Deno.serve(async request=>{
  if(!config?.owner_id||(user.id!==room.guest_id&&user.id!==config.owner_id))return json({error:'forbidden'},403);
  if(message.status==='translated'&&message.translated_text)return json({status:'translated',text:message.translated_text});
  if(!deeplKey)return json({error:'translation_not_configured'},503);
- const source=message.source_lang==='es'?'ES':'AR';
- const target=message.source_lang==='es'?'AR':'ES';
+ if(message.source_lang!=='es'&&message.source_lang!=='pt-BR')return json({error:'unsupported_language'},400);
+ const source=message.source_lang==='es'?'ES':'PT';
+ const target=message.source_lang==='es'?'PT-BR':'ES';
  try{
  const base=Deno.env.get('DEEPL_API_URL')??(deeplKey.endsWith(':fx')?'https://api-free.deepl.com':'https://api.deepl.com');
  const res=await fetch(base+'/v2/translate',{method:'POST',headers:{Authorization:'DeepL-Auth-Key '+deeplKey,'Content-Type':'application/json'},body:JSON.stringify({text:[message.source_text],source_lang:source,target_lang:target,preserve_formatting:true})});
