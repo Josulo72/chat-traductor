@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<title>Chat</title>
+<title>Chat · Español ↔ Português (Brasil)</title>
 <style>
 :root{color-scheme:dark;--bg:#0f1620;--panel:#182332;--panel2:#1b2a3b;--line:#2d3a4c;--text:#edf3f8;--muted:#8fa2b4;--accent:#57c7aa;--blue:#508cde;--radius:18px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{outline:none}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -77,7 +77,7 @@
 @media(max-width:700px){.invitation{gap:6px;padding:9px 12px}.invitation button{padding:5px 8px}#inviteLink{flex-basis:100%}}
 </style>
 </head>
-<body><div id="app"><div class="busy">Conectando…</div></div>
+<body><div id="app"><div class="welcome" role="status"><div class="logo">✦</div><h1>Chat</h1><p>Español ↔ Português (Brasil)</p><span class="busy">Conectando…</span></div></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
 import { setupCalls } from './calls.js';
@@ -87,7 +87,7 @@ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
 const inviteEntry=location.hash.startsWith('#invite=');
 let inviteToken=inviteEntry?location.hash.slice(8):'';
 if(inviteEntry)history.replaceState(null,'',location.pathname);
-const db=createClient(API,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let db=createClient(API,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=(s,root=document)=>root.querySelector(s);
 const app=$('#app');
 let user,admin=false,room=null,rooms=[],messages=[],channel=null,watchId=null,openedMobile=false,busy=false,ownerName='Chat',calls=null,extra=null;const mediaCache=new Map(),mediaLoading=new Map();
@@ -95,7 +95,35 @@ function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.classNam
 function msgError(e){return e?.message||String(e||'Error de conexión')}
 function error(text){const e=$('#error');if(e)e.textContent=text;else $('#status')&&( $('#status').textContent=text)}
 function formatDate(s){return new Date(s).toLocaleTimeString(admin?'es-ES':'pt-BR',{hour:'2-digit',minute:'2-digit'})}
-function claimAdmin(){app.innerHTML='<form class="welcome" id="claimAdmin"><div class="logo">✦</div><h1>Acceso privado</h1><p>Identificación del administrador</p><label for="adminSecret">Clave de administración</label><input type="password" id="adminSecret" autocomplete="off" required placeholder="Clave privada"><button class="send" type="submit">Acceder</button><div class="error" id="error" role="alert"></div><small>Este acceso es exclusivo del propietario.</small></form>';$('#claimAdmin').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const key=$('#adminSecret').value;$('#claimAdmin button').disabled=true;const {data,error:e2}=await db.rpc('chat_v2_claim_admin',{p_secret:key});busy=false;$('#claimAdmin button').disabled=false;if(e2||!data){error(e2?.message||'Clave incorrecta o acceso ya configurado.');return}await showAdmin()};}
+async function isOwner(client,id){
+ const {data,error:e}=await client.from('chat_v2_config').select('owner_id').eq('owner_id',id).maybeSingle();
+ if(e)throw e;
+ return data?.owner_id===id;
+}
+function adminLogin(){
+ app.innerHTML='<form class="welcome" id="adminLogin"><div class="logo">✦</div><h1>Acceso privado</h1><p>Administrador · Español ↔ Portugués (Brasil)</p><label for="adminSecret">Clave de administración</label><input id="adminSecret" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required maxlength="128" placeholder="Clave privada"><button class="send" type="submit">Acceder</button><div class="error" id="error" role="alert"></div><small>Usa tu clave privada en el móvil o en el ordenador.</small></form>';
+ $('#adminLogin').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy)return;
+  const field=$('#adminSecret'), button=$('#adminLogin button');
+  const key=field.value.trim();
+  const invalid='Clave incorrecta o acceso no autorizado.';
+  if(!/^[a-f0-9]{16}\.[A-Za-z0-9!_-]{36}$/.test(key)){error(invalid);return}
+  busy=true;button.disabled=true;button.textContent='Comprobando…';error('');
+  try{
+   const [alias,password]=key.split('.');
+   const {data,error:authError}=await db.auth.signInWithPassword({email:'br-'+alias+'@example.invalid',password});
+   if(authError||!data?.user||!await isOwner(db,data.user.id)){
+    error(authError?.status===429?'Demasiados intentos. Espera unos minutos.':invalid);
+    return;
+   }
+   field.value='';
+   user=data.user;
+   await showAdmin();
+  }catch{error('No se pudo conectar. Inténtalo de nuevo.')}
+  finally{busy=false;button.disabled=false;button.textContent='Acceder'}
+ };
+}
 function welcome(message='Abra o link privado que você recebeu para entrar na conversa.'){
  document.documentElement.lang='pt-BR';
  document.documentElement.dir='ltr';
@@ -112,7 +140,7 @@ refreshInvite();calls?.refresh();$('#headTitle').textContent=title;$('#renameMe'
 }
 function renderRooms(){if(!admin)return;const list=$('#rooms');list.replaceChildren();rooms.forEach(r=>{const b=node('button','room-item'+(room?.id===r.id?' selected':''));const av=node('span','avatar',r.guest_name.slice(0,1));const text=node('span');text.append(node('strong','',r.guest_name),node('small','',!r.active?'Acceso cerrado':r.guest_id?'Portugués (Brasil)':'Esperando conexión'));b.append(av,text);b.onclick=()=>selectRoom(r);list.append(b)})}
 function renderMessages(){if(!$('#messages'))return;const container=$('#messages');const wasBottom=container.scrollHeight-container.scrollTop-container.clientHeight<90;container.replaceChildren();
-if(!room){const placeholder=node('div','empty');placeholder.append(node('div','symbol','✦'),node('h2','',admin?'Escribe tu primer mensaje':'Conversa privada'),node('p','',admin?'Puedes escribir abajo. Al enviarlo, elige el nombre de la conversación.':'Conectado'));container.append(placeholder);return}
+if(!room){const placeholder=node('div','empty');placeholder.append(node('div','symbol','✦'),node('h2','',admin?'Elige una conversación':'Conversa privada'),node('p','',admin?'Selecciona una conversación o pulsa + para crear una nueva.':'Conectado'));container.append(placeholder);return}
 if(!messages.length){const e=node('div','empty');e.append(node('div','symbol','✦'),node('div','',admin?'Todavía no hay mensajes.':'Ainda não há mensagens.'));container.append(e);return}
 for(const m of messages){const mine=m.sender_id===user.id;const translated=!mine&&m.status==='translated'&&m.translated_text;const body=translated?m.translated_text:m.source_text;const b=node('article','bubble'+(mine?' mine':''));if(m.media_kind&&m.media_path){const frame=node('div','media-frame');const placeholder=node('div','media-note',m.media_kind==='audio'?(admin?'Cargando audio…':'Carregando áudio…'):m.media_kind==='image'?(admin?'Cargando foto…':'Carregando foto…'):(admin?'Cargando vídeo…':'Carregando vídeo…'));frame.append(placeholder);b.append(frame);displayMedia(m,frame);b.append(node('div','media-note',m.media_kind==='audio'?(admin?'Audio':'Áudio'):m.media_kind==='image'?(admin?'Foto':'Foto'):(admin?'Vídeo':'Vídeo')))}else b.append(node('div','',body));if(!m.media_kind&&!mine&&!translated&&m.status==='pending')b.append(node('div','meta',admin?'Traduciendo…':'Traduzindo…'));if(!m.media_kind&&!mine&&translated){const toggle=node('button','original-toggle',admin?'Ver original':'Ver original');const original=node('div','original',m.source_text);toggle.onclick=()=>{original.classList.toggle('on');toggle.textContent=original.classList.contains('on')?(admin?'Ocultar original':'Ocultar original'):(admin?'Ver original':'Ver original')};b.append(toggle,original)}b.append(node('div','meta',formatDate(m.created_at)));container.append(b)}
 if(wasBottom||messages.length<15)container.scrollTop=container.scrollHeight;
@@ -201,20 +229,61 @@ async function listRooms(){if(!admin)return;const {data,error:e}=await db.from('
 async function loadMessages(){if(!room)return;const id=room.id;const {data,error:e}=await db.from('chat_v2_messages').select('id,room_id,sender_id,source_lang,source_text,translated_text,status,created_at,media_kind,media_path,media_mime').eq('room_id',id).order('created_at',{ascending:false}).limit(250);if(room?.id!==id)return;if(e){error(msgError(e));return}messages=(data||[]).reverse();renderMessages()}
 async function selectRoom(r){if($('#inviteResult'))$('#inviteResult').textContent='';if(room?.id!==r.id&&calls)await calls.end();room=r;openedMobile=true;$('.layout').classList.add('admin-chat');$('.layout').classList.remove('admin-list');renderRooms();showHeader();await loadMessages();listenMessages()}
 function listenMessages(){if(channel){db.removeChannel(channel);channel=null}if(!room)return;const id=room.id;channel=db.channel('private-chat:'+id).on('postgres_changes',{event:'*',schema:'public',table:'chat_v2_messages',filter:'room_id=eq.'+id},()=>loadMessages()).subscribe();}
-async function showAdmin(){admin=true;await loadOwnerName();structure();$('.layout').classList.add('admin-chat');await listRooms();if(rooms.length)await selectRoom(rooms[0]);else{showHeader();renderMessages()}watchId=setInterval(()=>{listRooms();if(room)loadMessages()},7000)}
+async function showAdmin(){admin=true;await loadOwnerName();structure();$('.layout').classList.add('admin-list');await listRooms();renderMessages();watchId=setInterval(()=>{listRooms();if(room)loadMessages()},7000)}
 async function showGuest(id){document.documentElement.lang='pt-BR';document.documentElement.dir='ltr';admin=false;await loadOwnerName();const {data,error:e}=await db.from('chat_v2_rooms').select('id,guest_name,active').eq('id',id).maybeSingle();if(e||!data){welcome();error('Não foi possível abrir a conversa.');return}room=data;structure();$('.sidebar').classList.add('hidden');showHeader();await loadMessages();listenMessages();watchId=setInterval(async()=>{await loadOwnerName();const {data:r}=await db.from('chat_v2_rooms').select('id,guest_name,active').eq('id',id).maybeSingle();if(!r){room=null;messages=[];$('#messages').replaceChildren();$('#composer').classList.add('hidden');$('#status').textContent='Conversa encerrada.';return}room=r;showHeader();await loadMessages()},7000)}
 async function send(e){e.preventDefault();if(busy)return;const text=$('#draft').value.trim();if(!text)return;if(admin&&!room){const created=await newChat();if(!created)return;$('#draft').value=text;}if(!room?.active)return;busy=true;$('#send').disabled=true;$('#draft').value='';const {data,error:e2}=await db.from('chat_v2_messages').insert({room_id:room.id,sender_id:user.id,source_lang:admin?'es':'pt-BR',source_text:text}).select('id').single();busy=false;$('#send').disabled=false;if(e2){$('#draft').value=text;error(msgError(e2));return}$('#status').textContent='';await loadMessages();const {error:tError}=await db.functions.invoke('chat-translate-v2',{body:{message_id:data.id}});if(tError)console.error('Traducción pendiente:',tError);await loadMessages();}
 async function toggleActive(){if(!admin||!room)return;const next=!room.active;const {error:e}=await db.from('chat_v2_rooms').update({active:next}).eq('id',room.id);if(e){error(msgError(e));return}room.active=next;await listRooms();showHeader()}
-async function init(){try{let {data:{session},error:e}=await db.auth.getSession();if(e)throw e;if(!session){const result=await db.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}user=session.user;
-if(inviteEntry){
- const token=inviteToken;
- inviteToken='';
- if(!/^[a-f0-9]{64}$/.test(token)){welcome('Convite inválido. Peça um novo link.');return}
- const {data:id,error:inviteError}=await db.rpc('chat_v2_accept_invite',{p_token:token});
- if(inviteError||!id){welcome('Convite indisponível. Se você já entrou, abra o chat neste navegador sem o link. Caso contrário, peça um novo convite.');return}
- await showGuest(id);return;
+async function init(){
+ try{
+  // Existing sessions keep their default Supabase storage, including historical owners.
+  const {data:{session:previous},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!inviteEntry){
+   if(previous&&await isOwner(db,previous.user.id)){
+    user=previous.user;
+    await showAdmin();return;
+   }
+   if(new URLSearchParams(location.search).has('admin')){
+    db=createClient(API,KEY,{auth:{storageKey:'chat-br-owner-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    const {data:{session:current},error:e}=await db.auth.getSession();
+    if(e)throw e;
+    if(current&&await isOwner(db,current.user.id)){
+     user=current.user;
+     await showAdmin();return;
+    }
+    adminLogin();return;
+   }
+  }
+  if(inviteEntry){
+   const token=inviteToken;
+   inviteToken='';
+   if(!/^[a-f0-9]{64}$/.test(token)){welcome('Convite inválido. Peça um novo link.');return}
+   if(!previous){
+    const result=await db.auth.signInAnonymously();
+    if(result.error)throw result.error;
+    user=result.data.user||result.data.session.user;
+   }else user=previous.user;
+   const {data:id,error:inviteError}=await db.rpc('chat_v2_accept_invite',{p_token:token});
+   if(inviteError||!id){welcome('Convite indisponível. Se você já entrou, abra o chat neste navegador sem o link. Caso contrário, peça um novo convite.');return}
+   await showGuest(id);return;
+  }
+  if(previous){
+   user=previous.user;
+   const {data:existing,error:e}=await db.from('chat_v2_rooms').select('id').eq('guest_id',user.id).maybeSingle();
+   if(e)throw e;
+   if(existing){await showGuest(existing.id);return}
+  }
+  welcome();
+ }catch{
+  app.replaceChildren();
+  const box=node('div','welcome');
+  box.append(node('h1','','No se pudo conectar'));
+  const retry=node('button','send','Reintentar');
+  retry.onclick=()=>location.reload();
+  box.append(retry);app.append(box);
+ }
 }
-const {data:owner,error:ownerError}=await db.from('chat_v2_config').select('owner_id').eq('owner_id',user.id).maybeSingle();if(ownerError)throw ownerError;if(owner){await showAdmin();return}const {data:existing,error:guestError}=await db.from('chat_v2_rooms').select('id').eq('guest_id',user.id).maybeSingle();if(guestError)throw guestError;if(existing){await showGuest(existing.id);return}if(new URLSearchParams(location.search).has('admin')){claimAdmin();return}welcome()}catch(e){app.replaceChildren();const box=node('div','welcome');box.append(node('h1','','No se pudo conectar'),node('p','',msgError(e)));const retry=node('button','send','Reintentar');retry.onclick=()=>location.reload();box.append(retry);app.append(box)}}
+
 init();
 </script>
 </body></html>
