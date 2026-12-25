@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<title>Chat · Español ↔ Português (Brasil)</title>
+<title>Chat privado</title>
 <style>
 :root{color-scheme:dark;--bg:#0f1620;--panel:#182332;--panel2:#1b2a3b;--line:#2d3a4c;--text:#edf3f8;--muted:#8fa2b4;--accent:#57c7aa;--blue:#508cde;--radius:18px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{outline:none}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -76,10 +76,27 @@
 .invitation [hidden],#inviteResult:empty{display:none}
 @media(max-width:700px){.invitation{gap:6px;padding:9px 12px}.invitation button{padding:5px 8px}#inviteLink{flex-basis:100%}}
 </style>
+<style>
+.room-settings{color:var(--text);max-height:calc(100dvh - 24px);overflow:auto;padding:24px}
+.room-settings::backdrop{background:#060d16b8;backdrop-filter:blur(4px)}
+.room-settings .settings-top{display:flex;align-items:center;justify-content:space-between}
+.room-settings .logo{width:42px;height:42px;border-radius:14px}
+.room-settings h1{font-size:24px;margin-top:12px}
+.room-settings p{margin-bottom:18px}
+.room-settings select{width:100%;font:inherit;color:var(--text);background:#111d29;border:1px solid #465f73;border-radius:12px;padding:12px;margin:0 0 14px}
+.room-settings select:disabled{opacity:.7}
+.room-settings :focus-visible{outline:2px solid var(--accent)}
+#routeHint{color:var(--muted);font-size:13px;margin:0 0 16px}
+#settingsError:empty{display:none}
+.room-settings .send{min-height:44px}
+@media(max-width:700px){.room-settings{padding:18px}.room-settings input,.room-settings select{font-size:16px}}
+</style>
 </head>
-<body><div id="app"><div class="welcome" role="status"><div class="logo">✦</div><h1>Chat</h1><p>Español ↔ Português (Brasil)</p><span class="busy">Conectando…</span></div></div>
+<body><div id="app"><div class="welcome" role="status"><div class="logo">✦</div><h1>Chat</h1><p>Conversación privada</p><span class="busy">Conectando…</span></div></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
+import {roomEditor,languageNames,providerNames} from './room-editor.js';
+import {tr} from './languages.js';
 import { setupCalls } from './calls.js';
 import { setupExtra } from './extra.js';
 const API='https://zcxvvjjxfhynduyysqvl.supabase.co';
@@ -94,14 +111,14 @@ let user,admin=false,room=null,rooms=[],messages=[],channel=null,watchId=null,op
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function msgError(e){return e?.message||String(e||'Error de conexión')}
 function error(text){const e=$('#error');if(e)e.textContent=text;else $('#status')&&( $('#status').textContent=text)}
-function formatDate(s){return new Date(s).toLocaleTimeString(admin?'es-ES':'pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function formatDate(s){return new Date(s).toLocaleTimeString(document.documentElement.lang,{hour:'2-digit',minute:'2-digit'})}
 async function isOwner(client,id){
  const {data,error:e}=await client.from('chat_v2_config').select('owner_id').eq('owner_id',id).maybeSingle();
  if(e)throw e;
  return data?.owner_id===id;
 }
 function adminLogin(){
- app.innerHTML='<form class="welcome" id="adminLogin"><div class="logo">✦</div><h1>Acceso privado</h1><p>Administrador · Español ↔ Portugués (Brasil)</p><label for="adminSecret">Clave de administración</label><input id="adminSecret" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required maxlength="128" placeholder="Clave privada"><button class="send" type="submit">Acceder</button><div class="error" id="error" role="alert"></div><small>Usa tu clave privada en el móvil o en el ordenador.</small></form>';
+ app.innerHTML='<form class="welcome" id="adminLogin"><div class="logo">✦</div><h1>Acceso privado</h1><p>Administrador · Conversaciones privadas</p><label for="adminSecret">Clave de administración</label><input id="adminSecret" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required maxlength="128" placeholder="Clave privada"><button class="send" type="submit">Acceder</button><div class="error" id="error" role="alert"></div><small>Usa tu clave privada en el móvil o en el ordenador.</small></form>';
  $('#adminLogin').onsubmit=async e=>{
   e.preventDefault();
   if(busy)return;
@@ -130,26 +147,51 @@ function welcome(message='Abra o link privado que você recebeu para entrar na c
  app.innerHTML='<div class="welcome"><div class="logo">✦</div><h1>Conversa privada</h1><p id="entryNote"></p><div class="error" id="error" role="alert"></div><small>Português (Brasil) ↔ Espanhol</small></div>';
  $('#entryNote').textContent=message;
 }
-function structure(){app.innerHTML='<div class="layout"><aside class="sidebar"><div class="side-head"><div class="side-title"><h1>Conversaciones</h1><button class="add-chat" id="addChat" aria-label="Nueva conversación" title="Nueva conversación">+</button></div><p>Chat privado · Español / Portugués (Brasil)</p></div><div class="room-list" id="rooms"></div><div class="side-foot">Conversaciones privadas</div></aside><section class="chat"><div class="chat-head"><button class="ghost back" id="back" aria-label="Conversaciones" title="Ver conversaciones">☰</button><button type="button" class="add-chat" id="addChatHeader" aria-label="Nueva conversación" title="Nueva conversación">+</button><span class="avatar" id="headAvatar">✦</span><div class="grow"><h2 id="headTitle">Chat</h2><p id="headSubtitle">Traducción automática</p></div><button class="ghost hidden" id="renameMe" title="Cambiar mi nombre">Mi nombre</button><button class="ghost danger hidden" id="close">Cerrar acceso</button><div class="head-actions" id="headActions"></div></div><main class="messages" id="messages" aria-label="Mensajes"></main><div id="status" class="status"></div><form class="composer" id="composer"><button type="button" class="attach" id="attach" aria-label="Enviar foto o vídeo" title="Enviar foto o vídeo">＋</button><input class="hidden" id="mediaInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm" multiple><textarea id="draft" maxlength="5000" rows="1" placeholder="Escribe un mensaje…" required></textarea><button class="send" id="send" type="submit">Enviar</button></form></section></div>';
-if(admin)setupInvite();
+function structure(){app.innerHTML='<div class="layout"><aside class="sidebar"><div class="side-head"><div class="side-title"><h1>Conversaciones</h1><button class="add-chat" id="addChat" aria-label="Nueva conversación" title="Nueva conversación">+</button></div><p>Conversaciones individuales</p></div><div class="room-list" id="rooms"></div><div class="side-foot">Conversaciones privadas</div></aside><section class="chat"><div class="chat-head"><button class="ghost back" id="back" aria-label="Conversaciones" title="Ver conversaciones">☰</button><button type="button" class="add-chat" id="addChatHeader" aria-label="Nueva conversación" title="Nueva conversación">+</button><span class="avatar" id="headAvatar">✦</span><div class="grow"><h2 id="headTitle">Chat</h2><p id="headSubtitle">Traducción automática</p></div><button class="ghost hidden" id="renameMe" title="Cambiar mi nombre">Mi nombre</button><button class="ghost danger hidden" id="close">Cerrar acceso</button><div class="head-actions" id="headActions"></div></div><main class="messages" id="messages" aria-label="Mensajes"></main><div id="status" class="status"></div><form class="composer" id="composer"><button type="button" class="attach" id="attach" aria-label="Enviar foto o vídeo" title="Enviar foto o vídeo">＋</button><input class="hidden" id="mediaInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm" multiple><textarea id="draft" maxlength="5000" rows="1" placeholder="Escribe un mensaje…" required></textarea><button class="send" id="send" type="submit">Enviar</button></form></section></div>';
+if(admin){
+ setupInvite();
+ editSettings=roomEditor(db);
+ const edit=node('button','ghost hidden','Editar chat');
+ edit.id='editRoom';edit.onclick=editRoom;$('#headActions').append(edit);
+}
 else{$('#addChatHeader').remove();$('#back').remove();$('.sidebar').classList.add('hidden')}
-calls=setupCalls({db,getRoom:()=>room,getUser:()=>user,getOtherName:()=>admin?(room?.guest_name||'Contacto'):ownerName});extra=setupExtra({db,getUser:()=>user,getRoom:()=>room,isAdmin:()=>admin,getOwnerName:()=>ownerName});const headerActions=$('#headActions');for(const item of [...document.querySelectorAll('.chat-head .call-action,.chat-head .photo-button'),$('#renameMe'),$('#close')])if(item)headerActions.append(item);$('#composer').onsubmit=send;if(!admin){$('#attach').title='Enviar foto ou vídeo';$('#attach').setAttribute('aria-label',$('#attach').title)}$('#attach').onclick=()=>$('#mediaInput').click();$('#mediaInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)await sendMedia(f)};$('#draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#composer').requestSubmit()}};if(admin)$('#back').onclick=()=>{$('.layout').classList.replace('admin-chat','admin-list')};$('#close').onclick=toggleActive;if(admin)$('#addChat').onclick=newChat;if(admin)$('#addChatHeader').onclick=newChat;$('#renameMe').onclick=renameOwner;
+calls=setupCalls({db,getRoom:()=>room,getUser:()=>user,getOtherName:()=>admin?(room?.guest_name||'Contacto'):ownerName});extra=setupExtra({db,getUser:()=>user,getRoom:()=>room,isAdmin:()=>admin,getOwnerName:()=>ownerName});const headerActions=$('#headActions');for(const item of [...document.querySelectorAll('.chat-head .call-action,.chat-head .photo-button'),$('#renameMe'),$('#close')])if(item)headerActions.append(item);$('#composer').onsubmit=send;if(!admin){$('#attach').title=tr('attach');$('#attach').setAttribute('aria-label',$('#attach').title)}$('#attach').onclick=()=>$('#mediaInput').click();$('#mediaInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)await sendMedia(f)};$('#draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#composer').requestSubmit()}};if(admin)$('#back').onclick=()=>{$('.layout').classList.replace('admin-chat','admin-list')};$('#close').onclick=toggleActive;if(admin)$('#addChat').onclick=newChat;if(admin)$('#addChatHeader').onclick=newChat;$('#renameMe').onclick=renameOwner;
 }
 function showHeader(){let title=room?(ownerName+' · '+room.guest_name):(admin?ownerName:'Chat');
-refreshInvite();calls?.refresh();$('#headTitle').textContent=title;$('#renameMe').classList.toggle('hidden',!admin);extra?.update();$('#headAvatar').textContent=admin?(title.slice(0,1).toUpperCase()||'✦'):'✦';$('#headSubtitle').textContent=admin?'Español → Portugués (Brasil)':'Tradução automática · Português → Espanhol';$('#draft').placeholder=admin?'Escribe tu mensaje…':'Digite sua mensagem…';$('#send').textContent=admin?'Enviar':'Enviar';$('#close').classList.toggle('hidden',!admin||!room);if(admin&&room)$('#close').textContent=room.active?'Cerrar acceso':'Reabrir acceso';$('#composer').classList.toggle('hidden',(!admin&&!room)||!!(room&&!room.active));$('#attach').disabled=!room?.active||(admin&&!room?.guest_id);if(admin&&room&&!room.guest_id){$('#status').textContent='Conversación preparada. Esperando a que se use el enlace privado.';$('#draft').disabled=false;$('#send').disabled=false;$('#attach').disabled=true}else{$('#draft').disabled=false;$('#send').disabled=false;if($('#status')?.textContent?.startsWith('Conversación preparada.'))$('#status').textContent=''}
+if(admin)$('#editRoom').classList.toggle('hidden',!room);refreshInvite();calls?.refresh();$('#headTitle').textContent=title;$('#renameMe').classList.toggle('hidden',!admin);extra?.update();$('#headAvatar').textContent=admin?(title.slice(0,1).toUpperCase()||'✦'):'✦';$('#headSubtitle').textContent=admin?pairTitle(room):tr('plain');$('#draft').placeholder=tr('write');$('#send').textContent=tr('send');$('#close').classList.toggle('hidden',!admin||!room);if(admin&&room)$('#close').textContent=room.active?'Cerrar acceso':'Reabrir acceso';$('#composer').classList.toggle('hidden',(!admin&&!room)||!!(room&&!room.active));$('#attach').disabled=!room?.active||(admin&&!room?.guest_id);if(admin&&room&&!room.guest_id){$('#status').textContent='Conversación preparada. Esperando a que se use el enlace privado.';$('#draft').disabled=false;$('#send').disabled=false;$('#attach').disabled=true}else{$('#draft').disabled=false;$('#send').disabled=false;if($('#status')?.textContent?.startsWith('Conversación preparada.'))$('#status').textContent=''}
 }
-function renderRooms(){if(!admin)return;const list=$('#rooms');list.replaceChildren();rooms.forEach(r=>{const b=node('button','room-item'+(room?.id===r.id?' selected':''));const av=node('span','avatar',r.guest_name.slice(0,1));const text=node('span');text.append(node('strong','',r.guest_name),node('small','',!r.active?'Acceso cerrado':r.guest_id?'Portugués (Brasil)':'Esperando conexión'));b.append(av,text);b.onclick=()=>selectRoom(r);list.append(b)})}
+function renderRooms(){if(!admin)return;const list=$('#rooms');list.replaceChildren();rooms.forEach(r=>{const b=node('button','room-item'+(room?.id===r.id?' selected':''));const av=node('span','avatar',r.guest_name.slice(0,1));const text=node('span');text.append(node('strong','',r.guest_name),node('small','',!r.active?'Acceso cerrado':r.guest_id?languageNames[r.guest_lang]:'Pendiente · '+languageNames[r.guest_lang]));b.append(av,text);b.onclick=()=>selectRoom(r);list.append(b)})}
 function renderMessages(){if(!$('#messages'))return;const container=$('#messages');const wasBottom=container.scrollHeight-container.scrollTop-container.clientHeight<90;container.replaceChildren();
 if(!room){const placeholder=node('div','empty');placeholder.append(node('div','symbol','✦'),node('h2','',admin?'Elige una conversación':'Conversa privada'),node('p','',admin?'Selecciona una conversación o pulsa + para crear una nueva.':'Conectado'));container.append(placeholder);return}
-if(!messages.length){const e=node('div','empty');e.append(node('div','symbol','✦'),node('div','',admin?'Todavía no hay mensajes.':'Ainda não há mensagens.'));container.append(e);return}
-for(const m of messages){const mine=m.sender_id===user.id;const translated=!mine&&m.status==='translated'&&m.translated_text;const body=translated?m.translated_text:m.source_text;const b=node('article','bubble'+(mine?' mine':''));if(m.media_kind&&m.media_path){const frame=node('div','media-frame');const placeholder=node('div','media-note',m.media_kind==='audio'?(admin?'Cargando audio…':'Carregando áudio…'):m.media_kind==='image'?(admin?'Cargando foto…':'Carregando foto…'):(admin?'Cargando vídeo…':'Carregando vídeo…'));frame.append(placeholder);b.append(frame);displayMedia(m,frame);b.append(node('div','media-note',m.media_kind==='audio'?(admin?'Audio':'Áudio'):m.media_kind==='image'?(admin?'Foto':'Foto'):(admin?'Vídeo':'Vídeo')))}else b.append(node('div','',body));if(!m.media_kind&&!mine&&!translated&&m.status==='pending')b.append(node('div','meta',admin?'Traduciendo…':'Traduzindo…'));if(!m.media_kind&&!mine&&translated){const toggle=node('button','original-toggle',admin?'Ver original':'Ver original');const original=node('div','original',m.source_text);toggle.onclick=()=>{original.classList.toggle('on');toggle.textContent=original.classList.contains('on')?(admin?'Ocultar original':'Ocultar original'):(admin?'Ver original':'Ver original')};b.append(toggle,original)}b.append(node('div','meta',formatDate(m.created_at)));container.append(b)}
+if(!messages.length){const e=node('div','empty');e.append(node('div','symbol','✦'),node('div','',tr('empty')));container.append(e);return}
+for(const m of messages){const mine=m.sender_id===user.id;const translated=!mine&&m.status==='translated'&&m.translated_text;const body=translated?m.translated_text:m.source_text;const b=node('article','bubble'+(mine?' mine':''));if(m.media_kind&&m.media_path){const frame=node('div','media-frame');const placeholder=node('div','media-note',tr('loading'));
+frame.append(placeholder);b.append(frame);displayMedia(m,frame);b.append(node('div','media-note',m.media_kind==='audio'?(tr('audio')):m.media_kind==='image'?(tr('photo')):(tr('video'))))}else {const content=node('div','',body);content.dir='auto';b.append(content)}if(!m.media_kind&&!mine&&!translated&&m.status==='pending')b.append(node('div','meta',tr('translating')));if(!m.media_kind&&m.status==='failed')b.append(node('div','meta',tr('failed')));if(!m.media_kind&&!mine&&translated){const toggle=node('button','original-toggle',tr('original'));const original=node('div','original',m.source_text);toggle.onclick=()=>{original.classList.toggle('on');toggle.textContent=original.classList.contains('on')?(tr('hide')):(tr('original'))};b.append(toggle,original)}b.append(node('div','meta',formatDate(m.created_at)));container.append(b)}
 if(wasBottom||messages.length<15)container.scrollTop=container.scrollHeight;
 }
-async function displayMedia(message,frame){const path=message.media_path;const roomId=message.room_id;const key=path;if(!mediaCache.has(key)){if(!mediaLoading.has(key)){const request=(async()=>{const {data,error:e}=await db.storage.from('chat-v2-media').download(path);if(e)throw e;const objectUrl=URL.createObjectURL(data);mediaCache.set(key,objectUrl);return objectUrl})().finally(()=>mediaLoading.delete(key));mediaLoading.set(key,request)}}try{const src=mediaCache.get(key)||await mediaLoading.get(key);if(room?.id!==roomId||!frame.isConnected)return;frame.replaceChildren();const media=node(message.media_kind==='image'?'img':message.media_kind==='audio'?'audio':'video',message.media_kind==='audio'?'voice-play':'media-view'+(message.media_kind==='video'?' media-video':''));media.src=src;if(message.media_kind==='audio'){media.controls=true;media.preload='metadata';frame.append(media)}else if(message.media_kind==='image'){media.alt=admin?'Foto recibida':'Foto recebida';media.loading='lazy';const link=node('a');link.href=src;link.target='_blank';link.rel='noopener noreferrer';link.append(media);frame.append(link)}else{media.controls=true;media.preload='metadata';media.playsInline=true;frame.append(media)}}catch(e){if(frame.isConnected){frame.replaceChildren(node('div','media-error',admin?'No se pudo cargar el archivo.':'Não foi possível carregar o arquivo.'))}console.error('Archivo privado:',e)}}
-async function sendMedia(file){if(busy||!room?.active||(admin&&!room.guest_id))return;const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':null;const extMap={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'};const ext=extMap[file.type];if(!kind||!ext){error(admin?'Formato no admitido.':'Formato não compatível.');return}if(!file.size||file.size>25*1024*1024){error(admin?'Máximo 25 MB por foto o vídeo.':'Máximo de 25 MB por foto ou vídeo.');return}const roomId=room.id;const path=roomId+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;busy=true;$('#send').disabled=true;$('#attach').disabled=true;$('#status').textContent=admin?'Subiendo archivo…':'Enviando arquivo…';try{const {error:uploadError}=await db.storage.from('chat-v2-media').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;if(room?.id!==roomId)throw Error('La conversación ha cambiado');const {error:insertError}=await db.from('chat_v2_messages').insert({room_id:roomId,sender_id:user.id,source_lang:admin?'es':'pt-BR',source_text:kind==='image'?'Foto':'Vídeo',media_kind:kind,media_path:path,media_mime:file.type}).select('id').single();if(insertError){await db.storage.from('chat-v2-media').remove([path]);throw insertError}$('#status').textContent='';await loadMessages()}catch(e){error((admin?'No se pudo enviar: ':'Não foi possível enviar: ')+msgError(e))}finally{busy=false;$('#send').disabled=false;$('#attach').disabled=false}}
+async function displayMedia(message,frame){const path=message.media_path;const roomId=message.room_id;const key=path;if(!mediaCache.has(key)){if(!mediaLoading.has(key)){const request=(async()=>{const {data,error:e}=await db.storage.from('chat-v2-media').download(path);if(e)throw e;const objectUrl=URL.createObjectURL(data);mediaCache.set(key,objectUrl);return objectUrl})().finally(()=>mediaLoading.delete(key));mediaLoading.set(key,request)}}try{const src=mediaCache.get(key)||await mediaLoading.get(key);if(room?.id!==roomId||!frame.isConnected)return;frame.replaceChildren();const media=node(message.media_kind==='image'?'img':message.media_kind==='audio'?'audio':'video',message.media_kind==='audio'?'voice-play':'media-view'+(message.media_kind==='video'?' media-video':''));media.src=src;if(message.media_kind==='audio'){media.controls=true;media.preload='metadata';frame.append(media)}else if(message.media_kind==='image'){media.alt=tr('photo');media.loading='lazy';const link=node('a');link.href=src;link.target='_blank';link.rel='noopener noreferrer';link.append(media);frame.append(link)}else{media.controls=true;media.preload='metadata';media.playsInline=true;frame.append(media)}}catch(e){if(frame.isConnected){frame.replaceChildren(node('div','media-error',tr('fileError')))}console.error('Archivo privado:',e)}}
+async function sendMedia(file){if(busy||!room?.active||(admin&&!room.guest_id))return;const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':null;const extMap={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'};const ext=extMap[file.type];if(!kind||!ext){error(tr('format'));return}if(!file.size||file.size>25*1024*1024){error(tr('size'));return}const roomId=room.id;const path=roomId+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;busy=true;$('#send').disabled=true;$('#attach').disabled=true;$('#status').textContent=tr('upload');try{const {error:uploadError}=await db.storage.from('chat-v2-media').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;if(room?.id!==roomId)throw Error('La conversación ha cambiado');const {error:insertError}=await db.from('chat_v2_messages').insert({room_id:roomId,sender_id:user.id,source_lang:admin?'es':room.guest_lang,source_text:kind==='image'?'Foto':'Vídeo',media_kind:kind,media_path:path,media_mime:file.type}).select('id').single();if(insertError){await db.storage.from('chat-v2-media').remove([path]);throw insertError}$('#status').textContent='';await loadMessages()}catch(e){error(tr('sendError'))}finally{busy=false;$('#send').disabled=false;$('#attach').disabled=false}}
 async function renameOwner(){if(!admin)return;const value=window.prompt('¿Qué nombre quieres mostrar?',ownerName);if(value===null)return;const name=value.trim();if(!name||name.length>40){window.alert('El nombre debe tener entre 1 y 40 caracteres.');return}const {error:e}=await db.from('chat_v2_config').update({display_name:name}).eq('owner_id',user.id);if(e){window.alert('No se pudo cambiar: '+msgError(e));return}ownerName=name;showHeader()}
 async function loadOwnerName(){const {data,error:e}=await db.rpc('chat_v2_owner_name');if(!e&&typeof data==='string'&&data.trim())ownerName=data.trim()}
+let editSettings;
 const privateLinks=new Map();
+const manage=(p_action,p_args)=>db.rpc('chat_v2_manage',{p_action,p_args});
+function guestLocale(r){
+ document.documentElement.lang=r.guest_lang||'pt-BR';
+ document.documentElement.dir=r.guest_lang==='ar'?'rtl':'ltr';
+}
+function pairTitle(r){
+ if(!r)return 'Conversaciones privadas';
+ return r.guest_lang==='es'?'Español · Sin traducción':'Español ↔ '+languageNames[r.guest_lang]+' · '+providerNames[r.translator];
+}
+async function editRoom(){
+ if(!admin||!room||issuing)return;
+ const target=room;
+ const settings=await editSettings(target);
+ if(!settings)return;
+ const {error:e}=await manage('edit',{id:target.id,...settings});
+ if(e){error(e.message==='name_already_waiting'?'Ya hay una conversación pendiente con ese nombre.':'No se pudo guardar la configuración.');return}
+ await listRooms();
+}
 let issuing=false;
 function refreshInvite(){
  const panel=$('#invitation');
@@ -184,12 +226,12 @@ function setupInvite(){
  $('#renewInvite').onclick=()=>manageInvite(false);
  $('#revokeInvite').onclick=()=>manageInvite(true);
 }
-async function requestInvite(id,name,revoke){
+async function requestInvite(id,settings,revoke){
  if(!admin||issuing)return null;
  issuing=true;
  refreshInvite();
  try{
-  const {data,error:e}=await db.rpc('chat_v2_invite',{p_room:id,p_name:name,p_revoke:revoke});
+  const {data,error:e}=await manage(id?(revoke?'revoke':'invite'):'create',id?{id}:settings);
   if(e||!data?.room_id||(id&&id!==data.room_id))throw e||new Error();
   if(revoke)privateLinks.delete(id);
   else{
@@ -213,11 +255,9 @@ async function manageInvite(revoke){
 }
 async function newChat(){
  if(!admin||issuing)return null;
- const name=window.prompt('Nombre de la nueva conversación');
- if(name===null)return null;
- const cleaned=name.trim();
- if(!cleaned||cleaned.length>40){window.alert('Introduce un nombre de hasta 40 caracteres.');return null}
- const id=await requestInvite(null,cleaned,false);
+ const settings=await editSettings(null);
+ if(!settings)return null;
+ const id=await requestInvite(null,settings,false);
  if(!id)return null;
  await listRooms();
  const created=rooms.find(r=>r.id===id);
@@ -225,14 +265,21 @@ async function newChat(){
  await selectRoom(created);
  return created;
 }
-async function listRooms(){if(!admin)return;const {data,error:e}=await db.from('chat_v2_rooms').select('id,guest_id,guest_name,active,created_at').order('created_at',{ascending:false});if(e){error(msgError(e));return}rooms=data||[];if(room){const renewed=rooms.find(r=>r.id===room.id);if(renewed)room=renewed}renderRooms();showHeader()}
+async function listRooms(){if(!admin)return;const {data,error:e}=await db.from('chat_v2_rooms').select('id,guest_id,guest_name,active,created_at,guest_lang,translator').order('created_at',{ascending:false});if(e){error(msgError(e));return}rooms=data||[];if(room){const renewed=rooms.find(r=>r.id===room.id);if(renewed)room=renewed}renderRooms();showHeader()}
 async function loadMessages(){if(!room)return;const id=room.id;const {data,error:e}=await db.from('chat_v2_messages').select('id,room_id,sender_id,source_lang,source_text,translated_text,status,created_at,media_kind,media_path,media_mime').eq('room_id',id).order('created_at',{ascending:false}).limit(250);if(room?.id!==id)return;if(e){error(msgError(e));return}messages=(data||[]).reverse();renderMessages()}
 async function selectRoom(r){if($('#inviteResult'))$('#inviteResult').textContent='';if(room?.id!==r.id&&calls)await calls.end();room=r;openedMobile=true;$('.layout').classList.add('admin-chat');$('.layout').classList.remove('admin-list');renderRooms();showHeader();await loadMessages();listenMessages()}
 function listenMessages(){if(channel){db.removeChannel(channel);channel=null}if(!room)return;const id=room.id;channel=db.channel('private-chat:'+id).on('postgres_changes',{event:'*',schema:'public',table:'chat_v2_messages',filter:'room_id=eq.'+id},()=>loadMessages()).subscribe();}
 async function showAdmin(){admin=true;await loadOwnerName();structure();$('.layout').classList.add('admin-list');await listRooms();renderMessages();watchId=setInterval(()=>{listRooms();if(room)loadMessages()},7000)}
-async function showGuest(id){document.documentElement.lang='pt-BR';document.documentElement.dir='ltr';admin=false;await loadOwnerName();const {data,error:e}=await db.from('chat_v2_rooms').select('id,guest_name,active').eq('id',id).maybeSingle();if(e||!data){welcome();error('Não foi possível abrir a conversa.');return}room=data;structure();$('.sidebar').classList.add('hidden');showHeader();await loadMessages();listenMessages();watchId=setInterval(async()=>{await loadOwnerName();const {data:r}=await db.from('chat_v2_rooms').select('id,guest_name,active').eq('id',id).maybeSingle();if(!r){room=null;messages=[];$('#messages').replaceChildren();$('#composer').classList.add('hidden');$('#status').textContent='Conversa encerrada.';return}room=r;showHeader();await loadMessages()},7000)}
-async function send(e){e.preventDefault();if(busy)return;const text=$('#draft').value.trim();if(!text)return;if(admin&&!room){const created=await newChat();if(!created)return;$('#draft').value=text;}if(!room?.active)return;busy=true;$('#send').disabled=true;$('#draft').value='';const {data,error:e2}=await db.from('chat_v2_messages').insert({room_id:room.id,sender_id:user.id,source_lang:admin?'es':'pt-BR',source_text:text}).select('id').single();busy=false;$('#send').disabled=false;if(e2){$('#draft').value=text;error(msgError(e2));return}$('#status').textContent='';await loadMessages();const {error:tError}=await db.functions.invoke('chat-translate-v2',{body:{message_id:data.id}});if(tError)console.error('Traducción pendiente:',tError);await loadMessages();}
-async function toggleActive(){if(!admin||!room)return;const next=!room.active;const {error:e}=await db.from('chat_v2_rooms').update({active:next}).eq('id',room.id);if(e){error(msgError(e));return}room.active=next;await listRooms();showHeader()}
+async function showGuest(id){document.documentElement.lang='pt-BR';document.documentElement.dir='ltr';admin=false;await loadOwnerName();const {data,error:e}=await db.from('chat_v2_rooms').select('id,guest_name,active,guest_lang').eq('id',id).maybeSingle();if(e||!data){welcome();error('Não foi possível abrir a conversa.');return}room=data;guestLocale(room);structure();$('.sidebar').classList.add('hidden');showHeader();await loadMessages();listenMessages();watchId=setInterval(async()=>{await loadOwnerName();const {data:r}=await db.from('chat_v2_rooms').select('id,guest_name,active,guest_lang').eq('id',id).maybeSingle();if(!r){room=null;messages=[];$('#messages').replaceChildren();$('#composer').classList.add('hidden');$('#status').textContent=tr('closed');return}if(room&&room.guest_lang!==r.guest_lang){guestLocale(r);$('#attach').title=tr('attach');$('#attach').setAttribute('aria-label',tr('attach'))}room=r;showHeader();await loadMessages()},7000)}
+async function send(e){e.preventDefault();if(busy)return;const text=$('#draft').value.trim();if(!text)return;if(admin&&!room){const created=await newChat();if(!created||room?.id!==created.id)return;$('#draft').value=text;}if(!room?.active)return;busy=true;$('#send').disabled=true;$('#draft').value='';const {data,error:e2}=await db.from('chat_v2_messages').insert({room_id:room.id,sender_id:user.id,source_lang:admin?'es':room.guest_lang,source_text:text}).select('id,target_lang,source_lang').single();busy=false;$('#send').disabled=false;if(e2){$('#draft').value=text;error(msgError(e2));return}$('#status').textContent='';await loadMessages();if(data.target_lang===data.source_lang)return;const {error:tError}=await db.functions.invoke('chat-translate-v2',{body:{message_id:data.id}});if(tError)error(tr('failed'));await loadMessages();}
+async function toggleActive(){
+ if(!admin||!room)return;
+ const target=room;
+ const {error:e}=await manage('active',{id:target.id,active:!target.active});
+ if(e){error('No se pudo cambiar el acceso.');return}
+ if(target.active)privateLinks.delete(target.id);
+ await listRooms();
+}
 async function init(){
  try{
   // Existing sessions keep their default Supabase storage, including historical owners.
